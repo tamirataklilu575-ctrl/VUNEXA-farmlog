@@ -1,6 +1,8 @@
 from datetime import date, datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .extractor import extract
@@ -41,3 +43,7 @@ def extract_route(req: ExtractRequest):
     out = extract(req.text, today)
     out["messages"] = [dict(code=c, am=MESSAGES[c][0], en=MESSAGES[c][1]) for c in out.pop("codes")]
     return out
+# In production, serve the built React app from the same service (keep this last)
+DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if DIST.is_dir():
+    app.mount("/", StaticFiles(directory=DIST, html=True), name="web")
