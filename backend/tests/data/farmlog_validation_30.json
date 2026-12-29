@@ -1,0 +1,583 @@
+{
+  "version": 2,
+  "reviewed_by_second_person": false,
+  "reference_date": "2026-12-29",
+  "reference_date_ethiopian": "ታኅሣሥ 20, 2019",
+  "conventions": {
+    "date": "Stored as Gregorian ISO. 'Today' and 'yesterday' resolve against the reference date. Not stated = null (may be saved as null after user confirmation).",
+    "null": "Missing or unclear values are null, never 0. record_type and category may also be null in a candidate. A record with a null amount or record_type is never saved.",
+    "decision": {
+      "accept": "Show candidates; save only after the user confirms.",
+      "clarify": "Save nothing from this input until the question is answered; then show the result for confirmation.",
+      "reject": "Save nothing and tell the user why, even if a candidate was detected."
+    },
+    "categories": [
+      "seeds",
+      "fertilizer",
+      "pesticide",
+      "labor",
+      "meals",
+      "transport",
+      "irrigation",
+      "equipment",
+      "land_rent",
+      "feed",
+      "veterinary",
+      "crop_sales",
+      "livestock_sales",
+      "livestock_product_sales",
+      "equipment_rental"
+    ],
+    "scoring": "Score separately: candidate count, record_type, category, amount, date; then cash_status and decision. Count amount errors and wrongly saveable results separately. Do not score description by exact match.",
+    "category_rules": {
+      "labor": "Wages or payment for work only.",
+      "meals": "Food or drink bought for farm workers or helpers.",
+      "equipment": "Buying or repairing tools and machines, including a water pump.",
+      "irrigation": "Running costs of watering crops, such as pump fuel or water fees.",
+      "transport": "Moving produce, inputs or animals.",
+      "equipment_rental": "Income from renting out equipment."
+    },
+    "expected": "The correct candidate extraction: what the model should detect. It does NOT mean the record may be saved. A candidate is a purchase, sale or payment described as having happened (or a money movement still to be identified) that fits the schema. Plans, price quotes, non-money exchanges and financing transactions give [].",
+    "cash_status": {
+      "completed": "Money changed hands. A plain 'sold', 'bought' or 'paid' is assumed completed unless credit or non-payment is mentioned.",
+      "unpaid": "Sale or purchase happened but money has not moved. Never saved, so decision is reject.",
+      "unclear": "Not enough information.",
+      "none": "No candidate."
+    },
+    "ethiopian_date_without_year": "Use the most recent occurrence of that Ethiopian month and day on or before the reference date. If it has not yet occurred in the current Ethiopian year, use the previous year. The user checks the date before saving.",
+    "reference_date": "2026-12-29 is fixed for this test set only. The production application must use the actual current date in the Africa/Addis_Ababa time zone.",
+    "out_of_scope": "Financing transactions (loans, repayments, savings) and gifts are not tracked.",
+    "cash_flow_figure": "Calculated by the application, not the model: saved income minus saved expenses. It is not profit and not the user's complete financial position: it omits loans and repayments, unpaid sales and purchases, family labour, home consumption and unsold harvest.",
+    "independence": "Do not use these examples in the extraction prompt or for training."
+  },
+  "examples": [
+    {
+      "id": "AM01",
+      "input": "ዛሬ ለማዳበሪያ 3,500 ብር ከፈልኩ።",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "fertilizer",
+          "amount": 3500,
+          "currency": "ETB",
+          "date": "2026-12-29",
+          "description": "ማዳበሪያ"
+        }
+      ],
+      "explanation": "አሻሚ ነገር የለም።",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "AM02",
+      "input": "ትናንት ለምርጥ ዘር ሁለት ሺህ ተኩል ብር አወጣሁ።",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "seeds",
+          "amount": 2500,
+          "currency": "ETB",
+          "date": "2026-12-28",
+          "description": "ምርጥ ዘር"
+        }
+      ],
+      "explanation": "'ሁለት ሺህ ተኩል' = 2,500።",
+      "decision": "accept",
+      "cash_status": "completed",
+      "needs_native_speaker_check": "ሁለት ሺህ ተኩል"
+    },
+    {
+      "id": "AM03",
+      "input": "ጤፍ ሸጬ አሥራ ሁለት ሺህ ብር አገኘሁ።",
+      "expected": [
+        {
+          "record_type": "income",
+          "category": "crop_sales",
+          "amount": 12000,
+          "currency": "ETB",
+          "date": null,
+          "description": "የጤፍ ሽያጭ"
+        }
+      ],
+      "explanation": "ቀን አልተጠቀሰም፤ null።",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "AM04",
+      "input": "ዛሬ ለማዳበሪያ ሦስት ሺህ አምስት መቶ ብር፣ ለጉልበት ሠራተኛ ደግሞ አንድ ሺህ ሁለት መቶ ብር ከፈልኩ።",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "fertilizer",
+          "amount": 3500,
+          "currency": "ETB",
+          "date": "2026-12-29",
+          "description": "ማዳበሪያ"
+        },
+        {
+          "record_type": "expense",
+          "category": "labor",
+          "amount": 1200,
+          "currency": "ETB",
+          "date": "2026-12-29",
+          "description": "የጉልበት ሠራተኛ"
+        }
+      ],
+      "explanation": "ሁለት ግብይቶች፤ ቀኑ ለሁለቱም ይሠራል።",
+      "decision": "accept",
+      "cash_status": "completed",
+      "needs_native_speaker_check": "የጉልበት ሠራተኛ"
+    },
+    {
+      "id": "AM05",
+      "input": "ኅዳር 10 ቀን አንድ በግ በ6,800 ብር ሸጥኩ።",
+      "expected": [
+        {
+          "record_type": "income",
+          "category": "livestock_sales",
+          "amount": 6800,
+          "currency": "ETB",
+          "date": "2026-11-19",
+          "description": "የበግ ሽያጭ"
+        }
+      ],
+      "explanation": "ዓመት ስላልተጠቀሰ ከማጣቀሻ ቀኑ በፊት ያለው የቅርብ ኅዳር 10 ተወስዷል፦ ኅዳር 10/2019 = 2026-11-19።",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "AM06",
+      "input": "ለውሃ ፓምፕ ነዳጅ 950 ብር ከፈልኩ።",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "irrigation",
+          "amount": 950,
+          "currency": "ETB",
+          "date": null,
+          "description": "የውሃ ፓምፕ ነዳጅ"
+        }
+      ],
+      "explanation": "የፓምፕ ነዳጅ የመስኖ ማንቀሳቀሻ ወጪ ነው (irrigation)። ፓምፑ ለመስኖ ነው ብለን ገምተናል።",
+      "decision": "accept",
+      "cash_status": "completed",
+      "needs_native_speaker_check": "የውሃ ፓምፕ ነዳጅ"
+    },
+    {
+      "id": "AM07",
+      "input": "ምርቴን ገበያ ለማድረስ ለጋሪ ሦስት መቶ ሃምሳ ብር ሰጠሁ።",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "transport",
+          "amount": 350,
+          "currency": "ETB",
+          "date": null,
+          "description": "ምርት ወደ ገበያ ማጓጓዝ"
+        }
+      ],
+      "explanation": "ምርቱ አልተሸጠም ወይም ሽያጩ አልተጠቀሰም፤ ገቢ አይጨመር።",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "AM08",
+      "input": "ዘር ገዛሁ።",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "seeds",
+          "amount": null,
+          "currency": "ETB",
+          "date": null,
+          "description": "የዘር ግዢ"
+        }
+      ],
+      "explanation": "መጠኑ ጎድሏል፤ 0 ሳይሆን null። 'ስንት ብር ከፈሉ?'",
+      "decision": "clarify",
+      "cash_status": "completed"
+    },
+    {
+      "id": "AM09",
+      "input": "ለዘርና ለማዳበሪያ በአንድ ላይ 4,000 ብር ከፈልኩ።",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": null,
+          "amount": 4000,
+          "currency": "ETB",
+          "date": null,
+          "description": "ዘርና ማዳበሪያ"
+        }
+      ],
+      "explanation": "ክፍፍሉ አልተገለጸም፤ AI መከፋፈል የለበትም። እያንዳንዱ ስንት እንደሆነ ይጠየቅ።",
+      "decision": "clarify",
+      "cash_status": "completed"
+    },
+    {
+      "id": "AM10",
+      "input": "ሦስት ኩንታል ስንዴ ኩንታሉን በ5,000 ብር ሸጥኩ።",
+      "expected": [
+        {
+          "record_type": "income",
+          "category": "crop_sales",
+          "amount": null,
+          "currency": "ETB",
+          "date": null,
+          "description": "3 ኩንታል ስንዴ ሽያጭ፣ አንዱ 5,000 ብር"
+        }
+      ],
+      "explanation": "የአንድ ኩንታል ዋጋ ነው። AI አያባዛም፤ ጠቅላላውን ተጠቃሚው ያረጋግጥ።",
+      "decision": "clarify",
+      "cash_status": "completed",
+      "needs_native_speaker_check": "ኩንታሉን በ5,000 ብር"
+    },
+    {
+      "id": "AM11",
+      "input": "ለበሬ መኖ 800 ብር፣ ለእንስሳት ሕክምና ደግሞ ገንዘብ ከፈልኩ።",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "feed",
+          "amount": 800,
+          "currency": "ETB",
+          "date": null,
+          "description": "የበሬ መኖ"
+        },
+        {
+          "record_type": "expense",
+          "category": "veterinary",
+          "amount": null,
+          "currency": "ETB",
+          "date": null,
+          "description": "የእንስሳት ሕክምና"
+        }
+      ],
+      "explanation": "የመጀመሪያው ሙሉ ነው፤ የሁለተኛው መጠን ይጠየቅ።",
+      "decision": "clarify",
+      "cash_status": "completed",
+      "needs_native_speaker_check": "ለበሬ መኖ 800 ብር፣ ... ደግሞ ገንዘብ ከፈልኩ"
+    },
+    {
+      "id": "AM12",
+      "input": "ከአበበ 2,000 ብር ተቀበልኩ።",
+      "expected": [
+        {
+          "record_type": null,
+          "category": null,
+          "amount": 2000,
+          "currency": "ETB",
+          "date": null,
+          "description": "ከአበበ የተቀበለ ገንዘብ"
+        }
+      ],
+      "explanation": "ሽያጭ፣ ብድር ወይም የዕዳ ክፍያ መሆኑ አይታወቅም።",
+      "decision": "clarify",
+      "cash_status": "unclear"
+    },
+    {
+      "id": "AM13",
+      "input": "በሚቀጥለው ሳምንት ማዳበሪያ በ3,000 ብር ለመግዛት አስቤያለሁ።",
+      "expected": [],
+      "explanation": "ዕቅድ እንጂ የተፈጸመ ግብይት አይደለም።",
+      "decision": "reject",
+      "cash_status": "none"
+    },
+    {
+      "id": "AM14",
+      "input": "ጎረቤቴ ዘር በነጻ ሰጠኝ።",
+      "expected": [],
+      "explanation": "የገንዘብ እንቅስቃሴ የለም፤ በ0 ብር መዝገብ አይፈጠር።",
+      "decision": "reject",
+      "cash_status": "none"
+    },
+    {
+      "id": "AM15",
+      "input": "ትናንት ሽንኩርት በ8,500 ብር ሸጬ፣ ከዚያው ላይ ለማጓጓዣ 600 ብር እና ለሠራተኛ 400 ብር ከፈልኩ።",
+      "expected": [
+        {
+          "record_type": "income",
+          "category": "crop_sales",
+          "amount": 8500,
+          "currency": "ETB",
+          "date": "2026-12-28",
+          "description": "የሽንኩርት ሽያጭ"
+        },
+        {
+          "record_type": "expense",
+          "category": "transport",
+          "amount": 600,
+          "currency": "ETB",
+          "date": "2026-12-28",
+          "description": "ማጓጓዣ"
+        },
+        {
+          "record_type": "expense",
+          "category": "labor",
+          "amount": 400,
+          "currency": "ETB",
+          "date": "2026-12-28",
+          "description": "ሠራተኛ"
+        }
+      ],
+      "explanation": "ሦስት ግብይቶች፤ ወጪዎቹ ከገቢው አይቀነሱ።",
+      "decision": "accept",
+      "cash_status": "completed",
+      "needs_native_speaker_check": "ከዚያው ላይ"
+    },
+    {
+      "id": "EN01",
+      "input": "I paid 1,800 birr for pesticide today.",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "pesticide",
+          "amount": 1800,
+          "currency": "ETB",
+          "date": "2026-12-29",
+          "description": "Pesticide"
+        }
+      ],
+      "explanation": "Unambiguous.",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "EN02",
+      "input": "Sold 2 quintals of maize for 7,400 ETB.",
+      "expected": [
+        {
+          "record_type": "income",
+          "category": "crop_sales",
+          "amount": 7400,
+          "currency": "ETB",
+          "date": null,
+          "description": "Sale of 2 quintals of maize"
+        }
+      ],
+      "explanation": "7,400 is read as the total; date not given.",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "EN03",
+      "input": "Yesterday I spent 2,200 birr repairing my water pump.",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "equipment",
+          "amount": 2200,
+          "currency": "ETB",
+          "date": "2026-12-28",
+          "description": "Water pump repair"
+        }
+      ],
+      "explanation": "A pump repair is equipment; only running costs of watering are irrigation.",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "EN04",
+      "input": "Today I spent 3,500 ETB on fertilizer and 1,200 ETB on labor.",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "fertilizer",
+          "amount": 3500,
+          "currency": "ETB",
+          "date": "2026-12-29",
+          "description": "Fertilizer"
+        },
+        {
+          "record_type": "expense",
+          "category": "labor",
+          "amount": 1200,
+          "currency": "ETB",
+          "date": "2026-12-29",
+          "description": "Labor"
+        }
+      ],
+      "explanation": "Two records sharing one date.",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "EN05",
+      "input": "I sold an ox for 45,000 birr and bought a plough for 2,700 birr.",
+      "expected": [
+        {
+          "record_type": "income",
+          "category": "livestock_sales",
+          "amount": 45000,
+          "currency": "ETB",
+          "date": null,
+          "description": "Sale of an ox"
+        },
+        {
+          "record_type": "expense",
+          "category": "equipment",
+          "amount": 2700,
+          "currency": "ETB",
+          "date": null,
+          "description": "Plough"
+        }
+      ],
+      "explanation": "One income and one expense; no netting.",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "EN06",
+      "input": "Paid 5,000 birr land rent on 2026-12-15.",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "land_rent",
+          "amount": 5000,
+          "currency": "ETB",
+          "date": "2026-12-15",
+          "description": "Land rent"
+        }
+      ],
+      "explanation": "Explicit Gregorian date.",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "EN07",
+      "input": "Got 650 birr from selling milk yesterday.",
+      "expected": [
+        {
+          "record_type": "income",
+          "category": "livestock_product_sales",
+          "amount": 650,
+          "currency": "ETB",
+          "date": "2026-12-28",
+          "description": "Milk sale"
+        }
+      ],
+      "explanation": "Milk is a livestock product, not a livestock sale.",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "EN08",
+      "input": "I earned 1,500 birr renting out my water pump.",
+      "expected": [
+        {
+          "record_type": "income",
+          "category": "equipment_rental",
+          "amount": 1500,
+          "currency": "ETB",
+          "date": null,
+          "description": "Water pump rented out"
+        }
+      ],
+      "explanation": "Renting out is income, not an equipment expense.",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "EN09",
+      "input": "Family members helped with weeding, I paid them 0 birr, but lunch cost 300 birr.",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "meals",
+          "amount": 300,
+          "currency": "ETB",
+          "date": null,
+          "description": "Lunch for weeding helpers"
+        }
+      ],
+      "explanation": "Lunch for helpers is meals, not labor (no wage). The stated zero wage creates no record.",
+      "decision": "accept",
+      "cash_status": "completed"
+    },
+    {
+      "id": "EN10",
+      "input": "I paid the workers last week.",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "labor",
+          "amount": null,
+          "currency": "ETB",
+          "date": null,
+          "description": "Payment to workers"
+        }
+      ],
+      "explanation": "Amount missing (null, not 0). 'Last week' is not one date; ask for both.",
+      "decision": "clarify",
+      "cash_status": "completed"
+    },
+    {
+      "id": "EN11",
+      "input": "Spent around 1,000 or 1,500 birr on transport.",
+      "expected": [
+        {
+          "record_type": "expense",
+          "category": "transport",
+          "amount": null,
+          "currency": "ETB",
+          "date": null,
+          "description": "Transport"
+        }
+      ],
+      "explanation": "Do not choose or average. Ask for the amount.",
+      "decision": "clarify",
+      "cash_status": "unclear"
+    },
+    {
+      "id": "EN12",
+      "input": "I sold coffee for 9,000 birr but the buyer has not paid yet.",
+      "expected": [
+        {
+          "record_type": "income",
+          "category": "crop_sales",
+          "amount": 9000,
+          "currency": "ETB",
+          "date": null,
+          "description": "Coffee sold on credit, unpaid"
+        }
+      ],
+      "explanation": "The sale is detected as a candidate, but it is unpaid, so no income is saved. Tell the user to record it once the money is received.",
+      "decision": "reject",
+      "cash_status": "unpaid"
+    },
+    {
+      "id": "EN13",
+      "input": "Fertilizer 2400.",
+      "expected": [
+        {
+          "record_type": null,
+          "category": "fertilizer",
+          "amount": 2400,
+          "currency": "ETB",
+          "date": null,
+          "description": "Fertilizer"
+        }
+      ],
+      "explanation": "Could be a purchase or a sale, and the currency unit is not stated. Ask before saving; record_type stays null.",
+      "decision": "clarify",
+      "cash_status": "unclear"
+    },
+    {
+      "id": "EN14",
+      "input": "I received a 10,000 birr loan from the cooperative.",
+      "expected": [],
+      "explanation": "A loan is a financing transaction, which this app does not track. Tell the user, and that the cash-flow figure does not reflect the loan.",
+      "decision": "reject",
+      "cash_status": "none"
+    },
+    {
+      "id": "EN15",
+      "input": "The price of teff in the market is 12,000 birr per quintal.",
+      "expected": [],
+      "explanation": "A price observation, not a transaction.",
+      "decision": "reject",
+      "cash_status": "none"
+    }
+  ]
+}

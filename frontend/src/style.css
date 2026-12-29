@@ -1,0 +1,17 @@
+body{margin:0;font-family:system-ui,"Nyala",sans-serif;background:#f4f7f1;color:#1d2b1f}
+main{max-width:640px;margin:auto;padding:16px}
+h1{color:#1f6b3a;margin-bottom:0}
+section{background:#fff;border-radius:10px;padding:14px;margin:14px 0}
+textarea,input,select{font:inherit;padding:8px;margin:4px 4px 4px 0;border:1px solid #b9c7b9;border-radius:6px}
+textarea{width:100%;box-sizing:border-box}
+button{font:inherit;padding:8px 12px;margin:4px 4px 4px 0;border:0;border-radius:6px;background:#1f6b3a;color:#fff;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.plain{background:#e5ece3;color:#1d2b1f}
+.note{background:#fff3d1;padding:8px;border-radius:6px}
+.totals{display:flex;flex-wrap:wrap;gap:12px}
+.totals div{flex:1;min-width:140px}
+strong{display:block;font-size:1.3rem}
+ul{list-style:none;padding:0}
+li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #e5ece3}
+.income{color:#1f6b3a}.expense{color:#a3361f}
+small{display:block}
