@@ -1,8 +1,8 @@
 export const CATEGORIES = {
-  expense: { seeds: 'ዘር', fertilizer: 'ማዳበሪያ', pesticide: 'ፀረ-ተባይ', labor: 'ጉልበት', meals: 'ምግብ', transport: 'መጓጓዣ',
-    irrigation: 'መስኖ', equipment: 'መሣሪያ', land_rent: 'የመሬት ኪራይ', feed: 'መኖ', veterinary: 'የእንስሳት ሕክምና', other: 'ሌላ' },
-  income: { crop_sales: 'የሰብል ሽያጭ', livestock_sales: 'የእንስሳት ሽያጭ', livestock_product_sales: 'የእንስሳት ተዋጽኦ',
-    equipment_rental: 'የመሣሪያ ኪራይ', other: 'ሌላ' },
+  expense: { seeds: 'Seeds', fertilizer: 'Fertilizer', pesticide: 'Pesticide', labor: 'Labour', meals: 'Meals', transport: 'Transport',
+    irrigation: 'Irrigation', equipment: 'Equipment', land_rent: 'Land rent', feed: 'Animal feed', veterinary: 'Veterinary', other: 'Other' },
+  income: { crop_sales: 'Crop sales', livestock_sales: 'Livestock sales', livestock_product_sales: 'Livestock products',
+    equipment_rental: 'Equipment rental', other: 'Other' },
 }
 const KEY = 'farmlog-records-v1'
 export function load() {
