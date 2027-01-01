@@ -15,3 +15,7 @@ ul{list-style:none;padding:0}
 li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #e5ece3}
 .income{color:#1f6b3a}.expense{color:#a3361f}
 small{display:block}
+.examples button{font-size:.85rem;padding:5px 10px}
+.examples span{margin-right:6px}
+.bar{margin:10px 0}
+.bar i{display:block;height:8px;border-radius:4px;background:#1f6b3a;margin-top:4px}

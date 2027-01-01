@@ -2,6 +2,13 @@ import { useState } from 'react'
 import { CATEGORIES, load, store, isComplete, sum, downloadCsv } from './records.js'
 
 const blank = { record_type: '', category: '', amount: '', currency: 'ETB', date: '', description: '' }
+const EXAMPLES = {
+  'Two expenses': 'I paid 3,500 ETB for fertilizer and 1,200 ETB for labor today.',
+  'Amharic': 'ዛሬ ለማዳበሪያ 3,500 ብር ከፈልኩ',
+  'AI suggestion': 'I paid 900 birr for compost',
+  'Missing amount': 'I bought seeds',
+  'Loan (not recorded)': 'I received a 10,000 birr loan',
+}
 const money = n => `${n.toLocaleString('en-US')} ETB`
 
 export default function App() {
@@ -53,6 +60,12 @@ export default function App() {
 
       <section>
         <label htmlFor="entry">What did you buy or sell?</label>
+        <div className="examples">
+  <span>Try an example:</span>
+  {Object.entries(EXAMPLES).map(([name, sample]) => (
+    <button key={name} className="plain" onClick={() => { setText(sample); setDrafts([]); setMessages([]) }}>{name}</button>
+  ))}
+</div>
         <textarea id="entry" rows="3" maxLength="500" value={text} placeholder="I bought fertilizer for 3,500 ETB today."
           onChange={e => { setText(e.target.value); setDrafts([]); setMessages([]) }} />
         <button onClick={analyse} disabled={busy || !text.trim()}>{busy ? 'Analysing…' : 'Analyse'}</button>
@@ -84,6 +97,20 @@ export default function App() {
         <div>Cash Balance<strong>{money(Math.round((income - expense) * 100) / 100)}</strong></div>
       </section>
       <small>Cash balance is not profit. Loans, unpaid sales and unsold harvest are not included.</small>
+      {records.some(r => r.record_type === 'expense') && (
+  <section>
+    <h2>Where the money went</h2>
+    {Object.entries(CATEGORIES.expense).map(([key, name]) => {
+      const total = sum(records.filter(r => r.category === key), 'expense')
+      return total > 0 && (
+        <div className="bar" key={key}>
+          <span>{name}: {money(total)} ({Math.round(total / expense * 100)}%)</span>
+          <i style={{ width: `${total / expense * 100}%` }} />
+        </div>
+      )
+    })}
+  </section>
+)}
 
       <section>
         <h2>Transaction History</h2>
