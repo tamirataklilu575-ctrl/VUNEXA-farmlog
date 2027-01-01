@@ -54,7 +54,7 @@ export default function App() {
   return (
     <main>
       <header>
-        <h1>VUNEXA FarmLog</h1>
+        <h1><img src="/favicon.svg" alt="" width="32" height="32" style={{ verticalAlign: 'middle', marginRight: 10 }} />VUNEXA FarmLog</h1>
         <p>Smarter Farming. Stronger Africa.</p>
       </header>
 
