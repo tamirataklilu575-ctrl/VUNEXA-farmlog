@@ -85,7 +85,3 @@ Open http://localhost:5173
 ## Next steps
 
 Test with farmers, and improve the model using real Amharic phrasing.
-
-## AI disclosure
-
-Code, test sentences and documentation were written with help from Claude (Anthropic).
