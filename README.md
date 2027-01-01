@@ -1,56 +1,91 @@
-# VUNEXA FarmLog
+<p align="center"><img src="frontend/public/favicon.svg" width="96" alt="VUNEXA logo"></p>
+<h1 align="center">VUNEXA FarmLog</h1>
+<p align="center"><b>Smarter Farming. Stronger Africa.</b></p>
+<p align="center">Write what you bought or sold, in English or Amharic. Get clean farm cash records.</p>
+<p align="center"><a href="https://vunexa-farmlog.onrender.com/"><b>▶ Open the live demo</b></a></p>
 
-**Smarter Farming. Stronger Africa.**
+> Free hosting: the first visit after a quiet period may take about a minute.
 
-Farm cash records from plain sentences in English or Amharic.
+## Try it in 30 seconds
 
-**Live demo:** https://vunexa-farmlog.onrender.com/
-(Free hosting: the first visit after a quiet period may take about a minute.)
+| Click this example | What you will see |
+|---|---|
+| Two expenses | One sentence becomes two records |
+| Amharic | Amharic text is understood |
+| AI suggestion | The model suggests a category and asks you to check it |
+| Missing amount | The app asks instead of guessing |
+| Loan (not recorded) | Out-of-scope entries are refused |
 
-## Problem
-Many smallholder farmers have no clear record of what they spend and earn.
+## The problem
+
+Without records, a farmer cannot easily see where money goes. One
+[programme in north-west Ethiopia](https://wur.nl/en/show/pillar-1-cost-recording-and-calculating.htm)
+reports that most sesame farmers it works with do not analyse their farm finances.
 
 ## How it works
-1. Type a sentence, e.g. "I paid 3,500 ETB for fertilizer today."
-2. The app extracts type, category, amount and date.
-3. You review and confirm. Nothing is saved without confirmation.
-4. See income, expenses, cash balance, history and CSV export.
 
-Missing amounts are asked for, never guessed. Plans, loans and unpaid sales are not recorded.
-## AI
-A small scikit-learn classifier (character n-grams, logistic regression), trained at startup,
-suggests a category when the rules find none. Rules handle amounts, dates and payment status.
-The user must confirm every suggestion. No paid API.
+```mermaid
+flowchart LR
+  A[Plain sentence] --> B[Rules: amount, date, status]
+  B --> C[AI: suggest missing category]
+  C --> D[You review and confirm]
+  D --> E[Totals, chart, history, CSV]
+```
 
-| Test (written by the developer, not independent) | Rules only | With AI |
+**Principles:** nothing is saved without confirmation, amounts are never invented,
+and cash balance is never presented as profit.
+
+## The AI part
+
+A small scikit-learn model (character n-grams and logistic regression), trained at startup.
+It runs on free hosting with no paid API. It only suggests a category when the rules find none.
+
+| Small test, written by the developer | Rules only | With AI |
 |---|---|---|
 | 7 words from the training list | 0/7 | 7/7 |
 | 7 words new to the model | 0/7 | 3/7 |
 
-Run `python tests/evaluate_ai.py` inside `backend`.
+This is not an independent accuracy measurement. Reproduce it: `python tests/evaluate_ai.py`
 
-## Tech
-React, Vite, FastAPI, Docker, Render. Records stay in your browser.
+## Built with
+
+React · Vite · FastAPI · scikit-learn · Docker · Render
 
 ## Run locally
+
 Backend:
 
-    cd backend
-    python -m venv .venv
-    .venv\Scripts\activate        # macOS/Linux: source .venv/bin/activate
-    pip install -r requirements.txt
-    pytest
-    uvicorn app.main:app --reload
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+pytest
+uvicorn app.main:app --reload
+```
 
-Frontend (second terminal):
+Frontend, in a second terminal:
 
-    cd frontend
-    npm install
-    npm run dev
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
 Open http://localhost:5173
 
 ## Limitations
-- The 30-example validation set was known while writing the rules, so it is not an accuracy claim.
-- English number words ("five hundred") are not understood.
-- Not tested with farmers. Cash balance is not profit.
+
+- Rules and training words cover only part of how people speak.
+- English number words such as "five hundred" are not understood.
+- Records stay in one browser; there is no account or backup.
+- Loans, savings and gifts are not tracked.
+- Not yet validated with farmers.
+
+## Next steps
+
+Test with farmers, and improve the model using real Amharic phrasing.
+
+## AI disclosure
+
+Code, test sentences and documentation were written with help from Claude (Anthropic).
