@@ -62,7 +62,7 @@ export default function App() {
 
         {drafts.map((d, i) => (
           <fieldset key={i}>
-            <legend>{d.description || 'New record'}</legend>
+            <legend>{d.description || 'New record'}{d.ai_suggested && ' · AI suggested category, please check'}</legend>
             <select aria-label="Type" value={d.record_type} onChange={e => edit(i, 'record_type', e.target.value)}>
               <option value="">Type</option><option value="expense">Expense</option><option value="income">Income</option>
             </select>

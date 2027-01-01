@@ -21,3 +21,6 @@ def test_never_offer_unfinished_or_mixed_dates():
                  "I will pay 900 birr for transport tomorrow.",
                  "Paid 1,000 birr for seeds yesterday and sold eggs for 200 birr today."):
         assert post(text)["decision"] != "accept", text
+def test_ai_suggestion_needs_confirmation():
+    r = post("I paid 900 birr for compost")
+    assert r["decision"] == "clarify" and r["records"][0]["ai_suggested"]
